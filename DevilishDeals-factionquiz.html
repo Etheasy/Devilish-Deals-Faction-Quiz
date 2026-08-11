@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>What Devilish Deals faction do you belong in?</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #140303;
+        --panel: #220707;
+        --accent: #ff3b30;
+        --accent-2: #8a0000;
+        --text: #fff5f5;
+        --muted: #d6a8a8;
+        --border: rgba(255, 255, 255, 0.12);
+      }
+
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: radial-gradient(circle at top, #3a0606 0%, var(--bg) 55%, #050000 100%);
+        color: var(--text);
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+      }
+
+      .card {
+        width: min(100%, 760px);
+        background: rgba(34, 7, 7, 0.94);
+        border: 1px solid var(--border);
+        border-radius: 24px;
+        padding: 28px;
+        box-shadow: 0 20px 45px rgba(0,0,0,0.55);
+      }
+
+      .intro h1 {
+        margin: 0 0 10px;
+        font-size: 2rem;
+      }
+
+      .intro p {
+        margin: 0 0 20px;
+        color: var(--muted);
+        line-height: 1.6;
+      }
+
+      .progress {
+        height: 10px;
+        background: #334155;
+        border-radius: 999px;
+        overflow: hidden;
+        margin-bottom: 22px;
+      }
+
+      .progress > div {
+        height: 100%;
+        width: 0%;
+        background: linear-gradient(90deg, var(--accent), var(--accent-2));
+        transition: width 0.25s ease;
+      }
+
+      .question {
+        display: none;
+      }
+
+      .question.active {
+        display: block;
+      }
+
+      .question h2 {
+        font-size: 1.2rem;
+        margin-bottom: 18px;
+      }
+
+      .options {
+        display: grid;
+        gap: 12px;
+      }
+
+      button.option {
+        text-align: left;
+        border: 1px solid rgba(255,255,255,0.12);
+        background: #1f2937;
+        color: var(--text);
+        padding: 14px 16px;
+        border-radius: 14px;
+        cursor: pointer;
+        transition: transform 0.15s ease, border-color 0.15s ease;
+      }
+
+      button.option:hover {
+        transform: translateY(-1px);
+        border-color: var(--accent);
+      }
+
+      .result {
+        display: none;
+      }
+
+      .result.active {
+        display: block;
+      }
+
+      .pill {
+        display: inline-block;
+        padding: 6px 10px;
+        border-radius: 999px;
+        background: rgba(255, 59, 48, 0.16);
+        color: #ffd0cc;
+        font-size: 0.9rem;
+        margin-bottom: 12px;
+      }
+
+      .result h2 {
+        margin: 0 0 10px;
+        font-size: 1.6rem;
+      }
+
+      .result p {
+        color: var(--muted);
+        line-height: 1.7;
+      }
+
+      .score-breakdown {
+        margin-top: 18px;
+        padding: 14px;
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid var(--border);
+      }
+
+      .score-breakdown h3 {
+        margin: 0 0 10px;
+        font-size: 1rem;
+      }
+
+      .score-breakdown ul {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: grid;
+        gap: 8px;
+      }
+
+      .score-breakdown li {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 8px 10px;
+        border-radius: 10px;
+        background: rgba(255, 59, 48, 0.08);
+      }
+
+      .score-breakdown strong {
+        color: #ffd0cc;
+      }
+
+      .actions {
+        display: flex;
+        gap: 12px;
+        margin-top: 20px;
+        flex-wrap: wrap;
+      }
+
+      .btn {
+        border: 0;
+        padding: 12px 16px;
+        border-radius: 999px;
+        cursor: pointer;
+        font-weight: 600;
+      }
+
+      .btn.primary {
+        background: linear-gradient(90deg, var(--accent), var(--accent-2));
+        color: white;
+        box-shadow: 0 8px 20px rgba(255, 59, 48, 0.2);
+      }
+
+      .btn.secondary {
+        background: #3a1212;
+        color: var(--text);
+      }
+
+      @media (max-width: 600px) {
+        .card { padding: 20px; }
+        .intro h1 { font-size: 1.6rem; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <div class="intro" id="intro">
+        <h1>What Devilish Deals faction do you belong in?</h1>
+        <p>Choose the answer that feels most like you. At the end, you’ll discover your faction alignment.</p>
+        <div class="actions">
+          <button class="btn primary" id="startBtn">Start quiz</button>
+        </div>
+      </div>
+
+      <div class="question" id="questionBox">
+        <div class="progress"><div id="progressBar"></div></div>
+        <h2 id="questionText"></h2>
+        <div class="options" id="options"></div>
+      </div>
+
+      <div class="result" id="resultBox">
+        <span class="pill" id="resultTag"></span>
+        <h2 id="resultTitle"></h2>
+        <p id="resultText"></p>
+        <div class="score-breakdown">
+          <h3>Score breakdown</h3>
+          <ul id="scoreList"></ul>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const questions = [
+        {question: "On the train to someplace new, you are most likely to:",
+         options: [
+            { text: "Stay alert in case of danger", points: { Tombstones: 1 } },
+            { text: "Put on a show for the passengers", points: { Freakshow: 1, } },
+            { text: "Pray your travel will be safe", points: { Righteous: 1 } },
+            { text: "Stay silent and wait for your stop", points: { Insider: 1 } },
+            { text: "Bring your friends or family along for the ride", points: { Mariani: 1 } },
+            { text: "Buy a first-class ticket", points: { Fortuna: 1 } },
+            { text: "Keep your eyes open for a new romantic interest", points: { Pantera: 1 } },
+            { text: "Imagine all the ways you can kill the person sitting across from you", points: { Crimson: 1 } }
+          ]
+        },
+        {
+          question: "When you visit a new city, what do you do first?",
+          options: [
+            { text: "Grab a bite to eat", points: { Crimson: 1 } },
+            { text: "Meet new people", points: { Freakshow: 1, Mariani: 1 } },
+            { text: "Buy new things", points: { Fortuna: 1 } },
+            { text: "Go to a club or party", points: { Pantera: 1 } },
+            { text: "Learn about the city's history", points: { Insider: 1 } },
+            { text: "Look down on the locals and judge them", points: { Righteous: 1 } },
+            { text: "Find weapons", points: { Tombstones: 1 } }
+          ]
+        },
+        {
+          question: "Your ideal weekend looks like:",
+          options: [
+            { text: "Working to make more money", points: { Tombstones: 1, Fortuna: 1 } },
+            { text: "Having a blast", points: { Freakshow: 1, Pantera: 1 } },
+            { text: "Enjoying peace and quiet", points: { Righteous: 1, Crimson: 1 } },
+            { text: "Spending time with family and friends", points: { Mariani: 1 } },
+            { text: "Researching your interests", points: { Insider: 1 } }
+          ]
+        },
+        {
+          question: "How do you solve problems?",
+          options: [
+            { text: "With permanent solutions", points: { Tombstones: 1, Crimson: 1 } },
+            { text: "With mercy and restraint", points: { Righteous: 1 } },
+            { text: "Make a clear plan and follow it", points: { Insider: 1 } },
+            { text: "Call up the gang", points: { Mariani: 1 } },
+            { text: "Not while sober", points: { Pantera: 1 } },
+            { text: "With your charm", points: { Freakshow: 1 } },
+            { text: "With money", points: { Fortuna: 1 } }
+
+          ]
+        },
+        {
+          question: "What do you value most in a person?",
+          options: [
+            { text: "Their morals", points: { Righteous: 1 } },
+            { text: "Their taste", points: { Crimson: 2} },
+            { text: "Their loyalty", points: { Righteous: 1, Mariani: 2 } },
+            { text: "Their fame", points: { Freakshow: 2 } },
+            { text: "Their intelligence", points: { Insider: 1 } },
+            { text: "Their wealth", points: { Fortuna: 2 } },
+            { text: "Their looks and body", points: { Pantera: 2 } },
+            { text: "Their determination", points: { Tombstones: 1 } },
+            { text: "Their boldness", points: { Tombstones: 1, Insider: 1 } }
+          ]
+        },
+        {
+          question: "What do you value most about yourself?",
+          options: [
+            { text: "My wit", points: { Insider: 2, Crimson: 1 } },
+            { text: "My uniqueness", points: { Freakshow: 2, Crimson: 1 } },
+            { text: "My sense of fun", points: { Pantera: 2} },
+            { text: "My insticts", points: { Tombstones: 2} },
+            { text: "My spirituality", points: { Righteous: 2} },
+            { text: "My honesty", points: { Mariani: 2} },
+            { text: "My ability to find opportunities", points: { Fortuna: 2} }
+          ]
+        },
+        {
+         question: "What is your favorite type of meal?",
+         options: [
+            { text: "Rare steak", points: { Crimson: 1, Tombstones: 1 } },
+            { text: "Breads", points: { Righteous: 1 } },
+            { text: "Mom's cooking", points: { Mariani: 1 } },
+            { text: "Wine", points: { Righteous: 1, Crimson: 1 } },
+            { text: "Pasta", points: { Mariani: 1, Fortuna: 1 } },
+            { text: "Chicken", points: { Tombstones: 1 } },
+            { text: "Seafood", points: { Fortuna: 1 } },
+            { text: "Dessert", points: { Pantera: 1, Fortuna: 1 } },
+            { text: "Soda and beer", points: { Pantera: 1, Freakshow: 1 } },
+            { text: "Popcorn, pizza, and hot dogs", points: { Freakshow: 1 } }
+          ]   
+        },
+        {
+            question: "Be honest, what is your biggest sin?",
+            options: [
+                { text: "Lust", points: { Pantera: 2 } },
+                { text: "Gluttony", points: { Crimson: 2 } },
+                { text: "Greed", points: { Fortuna: 2 } },
+                { text: "Sloth", points: { Righteous: 1, Mariani: 2 } },
+                { text: "Wrath", points: { Tombstones: 2 } },
+                { text: "Envy", points: { Insider: 2, Freakshow: 1 } },
+                { text: "Pride", points: { Freakshow: 1, Righteous: 1 } }
+            ]
+        },
+        {
+            question: "Which of these is most important?",
+            options: [
+                { text: "Power", points: { Righteous: 2, Insider: 2, Crimson: 2 } },
+                { text: "Wealth", points: { Fortuna: 2, Tombstones: 2, Pantera: 1 } },
+                { text: "Fame", points: { Freakshow: 2, Pantera: 1 } },
+                { text: "None of these matter without people to share it with", points: { Mariani: 2 } }
+ 
+        ]
+        
+        },
+        {
+            question: "Which of these fictional creatures most appeals to you?",
+            options: [
+                { text: "Vampire", points: { Crimson: 1 } },
+                { text: "Zombie", points: { Tombstones: 1 } },
+                { text: "Angel", points: { Righteous: 1 } },
+                { text: "Demon", points: { Insider: 1 } },
+                { text: "Griffin", points: { Freakshow: 1 } },
+                { text: "Mermaid", points: { Mariani: 1 } },
+                { text: "Goblin", points: { Fortuna: 1 } },
+                { text: "Succubus", points: { Pantera: 1 } }
+            ]
+        },
+        {
+            question: "Your favorite film is playing at the theater. What genre is it?",
+            options: [
+                { text: "Horror", points: { Crimson: 1, Tombstones: 1, Insider: 1 } },
+                { text: "Comedy", points: { Freakshow: 1, Pantera: 1 } },
+                { text: "Drama", points: { Righteous: 1, Mariani: 1, Freakshow: 1 } },
+                { text: "Action", points: { Fortuna: 2, Insider: 1, Righteous: 1, Tombstones: 1 } },
+                { text: "Romance", points: { Mariani: 1, Pantera: 1, Crimson: 1 } }
+            ]
+        },
+        {
+            question: "Do you believe in the afterlife?",
+            options: [
+                { text: "Yes", points: { Righteous: 1, Insider: 1, Mariani: 1, Tombstones: 1 } },
+                { text: "No", points: { Freakshow: 1, Pantera: 1, Crimson: 1, Fortuna: 1 } }
+            ]
+        }
+      ];
+
+      const scores = {
+        Insider: 0,
+        Freakshow: 0,
+        Righteous: 0,
+        Mariani: 0,
+        Crimson: 0,
+        Fortuna: 0,
+        Tombstones: 0,
+        Pantera: 0
+      };
+
+      let currentQuestion = 0;
+
+      const intro = document.getElementById("intro");
+      const questionBox = document.getElementById("questionBox");
+      const resultBox = document.getElementById("resultBox");
+      const questionText = document.getElementById("questionText");
+      const optionsEl = document.getElementById("options");
+      const progressBar = document.getElementById("progressBar");
+      const resultTag = document.getElementById("resultTag");
+      const resultTitle = document.getElementById("resultTitle");
+      const resultText = document.getElementById("resultText");
+      const scoreList = document.getElementById("scoreList");
+      const startBtn = document.getElementById("startBtn");
+
+      function startQuiz() {
+        currentQuestion = 0;
+        Object.keys(scores).forEach((key) => (scores[key] = 0));
+        intro.style.display = "none";
+        questionBox.classList.add("active");
+        resultBox.classList.remove("active");
+        renderQuestion();
+      }
+
+      function renderQuestion() {
+        const q = questions[currentQuestion];
+        questionText.textContent = `${currentQuestion + 1}. ${q.question}`;
+        optionsEl.innerHTML = "";
+
+        q.options.forEach((option) => {
+          const button = document.createElement("button");
+          button.className = "option";
+          button.textContent = option.text;
+          button.addEventListener("click", () => answerQuestion(option.points));
+          optionsEl.appendChild(button);
+        });
+
+        const progress = ((currentQuestion + 1) / questions.length) * 100;
+        progressBar.style.width = `${progress}%`;
+      }
+
+      function answerQuestion(pointsToAdd) {
+        Object.entries(pointsToAdd).forEach(([faction, value]) => {
+          scores[faction] = (scores[faction] || 0) + value;
+        });
+
+        currentQuestion += 1;
+
+        if (currentQuestion < questions.length) {
+          renderQuestion();
+        } else {
+          showResult();
+        }
+      }
+
+      function showResult() {
+        const winner = Object.entries(scores).sort((a, b) => b[1] - a[1])[0][0];
+        const resultMap = {
+          Insider: {
+            tag: "The smart and risky kind",
+            title: "You’re an Insider",
+            text: "You are interested in learning more about the city and its secrets. No boundary is going to stop you even if it costs you your soul."
+          },
+          Freakshow: {
+            tag: "The spotlight seeker",
+            title: "You’re part of the Freakshow",
+            text: "You love to draw a crowd. You crave the spotlight and enjoy being different."
+          },
+          Righteous: {
+            tag: "The holy",
+            title: "You’re one of the Righteous",
+            text: "Despite being in such a shithole of a city, you keep your faith in God and your principles."
+          },
+          Mariani: {
+            tag: "The family-oriented",
+            title: "You’re in with the Marianis",
+            text: "Family above all. You value your loved ones and will do anything to protect them."
+          },
+          Crimson: {
+            tag: "The insatiable",
+            title: "You’re a member of the Crimson Court",
+            text: "You’re driven by hunger. Flesh and blood is not off the menu for you. Often called vampires as an insult but is embraced by the Court."
+          },
+          Fortuna: {
+            tag: "The gilded",
+            title: "You’re part of the Fortuna",
+            text: "Money is power. You'd do anything for it and even more to keep it. The largest faction in the city and for good reason."
+          },
+          Tombstones: {
+            tag: "The assassins",
+            title: "You’re a part of the Tombstones",
+            text: "You know how to kill and don't mind the consequences. This makes you perfect for the Tombstones, a faction that thrives on eliminating targets for money and selling weapons."
+            },
+            Pantera: {
+            tag: "The party animals",
+            title: "You’re a member of the Pantera",
+            text: "You enjoy life to the fullest and love to party. Nothing can ruin your high and nobody can resist your charm. Lustful but not loving, all your relationships are short and sweet."
+          }
+
+        };
+
+        const result = resultMap[winner];
+        const rankedScores = Object.entries(scores).sort((a, b) => b[1] - a[1]);
+
+        resultTag.textContent = result.tag;
+        resultTitle.textContent = result.title;
+        resultText.textContent = result.text;
+        scoreList.innerHTML = rankedScores
+          .map(([faction, value]) => `<li><span>${faction}</span><strong>${value}</strong></li>`)
+          .join("");
+        questionBox.classList.remove("active");
+        resultBox.classList.add("active");
+      }
+
+      startBtn.addEventListener("click", startQuiz);
+    </script>
+  </body>
+</html>
